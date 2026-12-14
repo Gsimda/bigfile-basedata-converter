@@ -95,4 +95,4 @@ my-vue-app/               # 前端
   src/utils/              # uploader / downloader / filehash / flatmap（纯 JS 可单测）
 ```
 
-> 本仓库为演示版：结果下载未做资源鉴权（有意决策，二期收紧）；MongoDB 解析为接口预留（返回 501）。
+> 本仓库为演示版，MongoDB 解析为接口预留（返回 501）。
