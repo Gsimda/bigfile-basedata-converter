@@ -1,0 +1,9 @@
+node_modules/
+dist/
+storage/chunks/
+storage/result/
+storage/temp/
+.env
+.tmp-*.mjs
+*.log
+.DS_Store

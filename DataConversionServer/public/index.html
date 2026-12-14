@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BigFile SQL Converter</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 60px auto; padding: 0 20px; color: #222; }
+    h1 { font-size: 24px; }
+    code { background: #f4f4f4; padding: 2px 6px; border-radius: 4px; }
+    .box { border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin: 16px 0; }
+    button { padding: 8px 16px; margin-right: 8px; cursor: pointer; }
+    pre { background: #1e1e1e; color: #d4d4d4; padding: 12px; border-radius: 6px; overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <h1>BigFile SQL Converter · 静态服务器测试页</h1>
+  <p>这个页面由后端 <code>express.static</code> 直接托管，说明静态服务器已生效。</p>
+
+  <div class="box">
+    <h3>双 token 验证</h3>
+    <p>演示账号 <code>admin / admin123</code>（self 模式，见 .env）</p>
+    <button id="btnLogin">1. 登录拿双 token</button>
+    <button id="btnMe">2. 带业务 token 访问 /api/auth/me</button>
+    <button id="btnNoToken">3. 不带 token 访问（应 401）</button>
+    <button id="btnRefresh">4. 用认证 token 换业务 token</button>
+  </div>
+
+  <pre id="out">输出显示在这里...</pre>
+
+  <script>
+    const out = document.getElementById('out')
+    const BASE = ''
+    let accessToken = ''
+    let refreshToken = ''
+
+    async function call(path, options = {}) {
+      const res = await fetch(BASE + path, {
+        credentials: 'include',
+        ...options,
+        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
+      })
+      const text = await res.text()
+      let body
+      try { body = JSON.parse(text) } catch (e) { body = text }
+      return { status: res.status, body }
+    }
+
+    function show(label, r) {
+      out.textContent = `【${label}】HTTP ${r.status}\n` + JSON.stringify(r.body, null, 2)
+    }
+
+    document.getElementById('btnLogin').onclick = async () => {
+      const r = await call('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ username: 'admin', password: 'admin123' })
+      })
+      if (r.body && r.body.data) {
+        accessToken = r.body.data.accessToken
+        refreshToken = r.body.data.refreshToken
+      }
+      show('登录', r)
+    }
+
+    document.getElementById('btnMe').onclick = async () => {
+      const r = await call('/api/auth/me', {
+        headers: { Authorization: 'Bearer ' + accessToken }
+      })
+      show('带 token 访问 me', r)
+    }
+
+    document.getElementById('btnNoToken').onclick = async () => {
+      const r = await call('/api/auth/me')
+      show('不带 token 访问 me', r)
+    }
+
+    document.getElementById('btnRefresh').onclick = async () => {
+      const r = await call('/api/auth/refresh', {
+        method: 'POST',
+        body: JSON.stringify({ refreshToken })
+      })
+      if (r.body && r.body.data) accessToken = r.body.data.accessToken
+      show('刷新 token', r)
+    }
+  </script>
+</body>
+</html>
