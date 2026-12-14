@@ -5,12 +5,12 @@
 
 ## 这是什么
 
-- **后端**（`DataConversionServer/`，Node.js + Express）：大文件分片上传 → 合并校验 → SQL dump 解析 → 按表拆成 JSON → 分片下载。
+- **后端**（`DataConversionServer/`）：大文件分片上传服务器。
   - 秒传去重（全文件 MD5 命中就不再传）
   - 断点续传（传一半断了，接着传）
   - 失败重试 + 断网恢复（传坏了自动补，补不动会明确告诉你网络不佳）
   - 多人同时要同一个文件，只转换一次，大家共享结果
-- **前端**（`my-vue-app/`，Vue3 + Pinia）：表格 + 可折叠树展示数据，新建视图、编辑键值对、上传/下载页面。
+- **前端**（`DataConversionClient/`）：大文件分片上传客户端。
 
 ## 你需要先装好
 
@@ -37,7 +37,7 @@ node start.js
 **第 3 步：装前端依赖并启动**（新开一个终端）
 
 ```bash
-cd my-vue-app
+cd DataConversionClient
 npm install
 npx vue-cli-service serve
 ```
@@ -71,7 +71,7 @@ node src/smoke-test.js   # 端到端：上传→转换→下载
 node src/test-wiring.js  # 接口接线核验（12 项断言）
 ```
 
-前端（`my-vue-app/` 下，后端保持运行）：
+前端（`DataConversionClient/` 下，后端保持运行）：
 
 ```bash
 node test-uploader.mjs     # 上传安全阀（8 项故障注入）
@@ -87,7 +87,7 @@ DataConversionServer/     # 后端
   start.js                # 唯一启动入口
   src/                    # config / services / routes / middleware / utils
   storage/                # 运行时分片与结果（勿提交）
-my-vue-app/               # 前端
+DataConversionClient/     # 前端
   src/api/                # http 客户端（双 token）与接口封装
   src/store/              # Pinia：auth / data / flat / views / upload / download
   src/components/         # DataTable / ObjectTree（递归树）
